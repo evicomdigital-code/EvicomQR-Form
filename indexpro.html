@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evicom - Advanced QR & Form Builder</title>
+    <link rel="icon" type="image/png" href="YOUR_IMAGEBB_URL_HERE">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <style>
+        :root {
+            --primary: #667eea;
+            --primary-dark: #5a67d8;
+            --secondary: #764ba2;
+            --accent: #f093fb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --dark: #1f2937;
+            --light: #f8fafc;
+            --gray: #6b7280;
+            --border: #e5e7eb;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background: var(--light);
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .evicom-header {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            padding: 1rem;
+        }
+
+        ./* Logo with Image + Text */
+.logo-with-image {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.logo-image {
+    height: 150px;
+    width: auto;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    object-fit: contain;
+    background: white;
+    padding: 5px;
+}
+
+.logo-image:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}
+
+.logo-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.logo-text h1 {
+    margin: 0;
+    font-size: 1.8rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.5px;
+}
+
+.logo-text p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: var(--gray);
+    font-weight: 500;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    .logo-image {
+        height: 80px;
+    }
+    .logo-text h1 {
+        font-size: 1.4rem;
+    }
+    .logo-text p {
+        font-size: 0.8rem;
+    }
+    .logo-with-image {
+        gap: 12px;
+    }
+}
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 10px 20px;
+            background: var(--light);
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .nav-tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* App Sections */
+        .app-section {
+            display: none;
+        }
+
+        .app-section.active {
+            display: block;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: white;
+            color: var(--primary);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-error {
+            background: var(--error);
+            color: white;
+        }
+
+        /* QR Generator Styles */
+        .section-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .section-header h2 {
+            font-size: 2rem;
+            color: var(--dark);
+            margin-bottom: 1rem;
+        }
+
+        .qr-app-container, .form-builder-container {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .control-group {
+            margin-bottom: 2rem;
+        }
+
+        .step-number {
+            font-size: 1.1rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .type-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .type-option {
+            padding: 15px 10px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .type-option.active {
+            border-color: var(--primary);
+            background: #667eea15;
+        }
+
+        .form-input, .color-input, .file-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .color-input {
+            height: 50px;
+            padding: 5px;
+        }
+
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .color-option {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .color-option.active {
+            border-color: var(--dark);
+            transform: scale(1.1);
+        }
+
+        .advanced-options {
+            background: var(--light);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 1rem;
+        }
+
+        .toggle-advanced {
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn-generate, .btn-download, .btn-reset, .btn-add-field, .btn-save-form {
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-generate, .btn-add-field, .btn-save-form {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-download {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-reset {
+            background: var(--light);
+            color: var(--gray);
+            border: 2px solid var(--border);
+        }
+
+        .qr-preview {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .preview-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+            display: inline-block;
+            position: relative;
+        }
+
+        .qrcode-placeholder {
+            width: 200px;
+            height: 200px;
+            background: var(--light);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .qr-logo-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 5px;
+            border-radius: 5px;
+            max-width: 50px;
+            max-height: 50px;
+        }
+
+        /* Form Builder Styles */
+        .form-builder-container {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+            margin-top: 20px;
+            min-height: 700px;
+        }
+
+        .field-palette {
+            flex-basis: 300px;
+            padding: 20px;
+            border-radius: 12px;
+            background: #ffffff;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 20px;
+        }
+
+        .field-palette h3 {
+            color: var(--dark);
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+
+        .description {
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-bottom: 15px;
+        }
+
+        .palette-separator {
+            height: 1px;
+            background: var(--border);
+            margin: 20px 0;
+        }
+
+        .template-gallery-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .template-card {
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .template-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .template-card.active {
+            border-color: var(--primary);
+            background: #667eea15;
+        }
+
+        .template-card h4 {
+            margin-top: 0;
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .template-card p {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .template-card.is-pro {
+            background-color: var(--light);
+        }
+
+        .field-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .field-btn {
+            flex-basis: calc(50% - 5px);
+            padding: 10px 5px;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: background 0.2s;
+            text-align: center;
+        }
+
+        .field-btn:hover {
+            background: #e2e8f0;
+        }
+
+        .field-btn.is-pro-btn {
+            background: #fffbe6;
+            border-color: var(--warning);
+            color: var(--warning);
+        }
+
+        /* Form Canvas Styles */
+        .form-canvas-wrapper {
+            flex-grow: 1;
+            min-height: 700px;
+            padding: 30px;
+            border-radius: 12px;
+            background: #ffffff;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        #current-form-title {
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .form-fields-container {
+            border: 2px dashed var(--border);
+            padding: 20px;
+            min-height: 500px;
+            border-radius: 8px;
+            background: #f9fafb;
+        }
+
+        .form-field {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-field:hover {
+            border-color: var(--primary);
+            background: #f0f4ff;
+        }
+
+        .form-field.active {
+            border-color: var(--primary);
+            background: #f0f4ff;
+        }
+
+        .form-field label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+
+        .form-actions {
+            margin-top: 20px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        /* Premium Features */
+        .premium-badge {
+            background: linear-gradient(45deg, #FFD700, #FFA500);
+            color: var(--dark);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+
+        /* Custom Modal Styles */
+        .custom-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Field Editor Panel */
+        #field-editor-panel {
+            flex-basis: 300px;
+            padding: 20px;
+            border-radius: 12px;
+            background: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: none;
+            position: sticky;
+            top: 20px;
+            align-self: flex-start;
+            border: 1px solid var(--primary);
+        }
+
+        @media (max-width: 900px) {
+            .form-builder-container {
+                flex-direction: column;
+            }
+            .field-palette {
+                position: static;
+                flex-basis: auto;
+                width: 100%;
+            }
+            #field-editor-panel {
+                position: static;
+                width: 100%;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <header class="evicom-header">
+    <div class="container">
+        <div class="logo logo-with-image">
+            <!-- Your Logo Image -->
+            <img src="https://i.ibb.co/gZcTLJDm/Evicom-cover.png" alt="Evicom Logo" class="logo-image">
+            
+            <!-- Text: Evicom Digital -->
+            <div class="logo-text">
+                <h1>Evicom Digital</h1>
+                <p>Advanced QR Code & Form Builder</p>
+            </div>
+        </div>
+        
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showSection('qr-generator')">QR Generator</button>
+            <button class="nav-tab" onclick="showSection('form-builder')">Form Builder</button>
+            <button class="nav-tab" onclick="showSection('templates')">Templates</button>
+            <button class="nav-tab" onclick="showSection('payment')">Payment</button>
+        </div>
+    </div>
+</header>
+    <!-- QR Generator Section -->
+    <section id="qr-generator-section" class="app-section active">
+        <div class="container">
+            <div class="section-header">
+                <h2>Advanced QR Code Generator</h2>
+                <p>Create stunning QR codes with advanced customization</p>
+            </div>
+
+            <div class="qr-app-container">
+                <!-- Step 1: Content Type -->
+                <div class="control-group">
+                    <h3 class="step-number">1. Select Content Type</h3>
+                    <div class="type-selector">
+                        <div class="type-option active" data-type="url" onclick="switchType('url')">🌐 URL</div>
+                        <div class="type-option" data-type="text" onclick="switchType('text')">📝 Text</div>
+                        <div class="type-option" data-type="wifi" onclick="switchType('wifi')">📶 WiFi</div>
+                        <div class="type-option" data-type="contact" onclick="switchType('contact')">👤 Contact</div>
+                        <div class="type-option" data-type="email" onclick="switchType('email')">📧 Email</div>
+                        <div class="type-option" data-type="sms" onclick="switchType('sms')">💬 SMS</div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Content Input -->
+                <div class="control-group">
+                    <h3 class="step-number">2. Enter Content</h3>
+                    <div class="input-group url-text-input">
+                        <input type="url" id="url-input" placeholder="https://example.com" class="form-input">
+                    </div>
+                    <div class="input-group wifi-input hidden">
+                        <input type="text" id="wifi-ssid" placeholder="WiFi Network Name" class="form-input">
+                        <input type="text" id="wifi-password" placeholder="WiFi Password" class="form-input">
+                        <select class="form-input" id="wifi-encryption">
+                            <option value="WPA">WPA/WPA2</option>
+                            <option value="WEP">WEP</option>
+                            <option value="nopass">No Password</option>
+                        </select>
+                    </div>
+                    <div class="input-group contact-input hidden">
+                        <input type="text" id="contact-name" placeholder="Full Name" class="form-input">
+                        <input type="tel" id="contact-phone" placeholder="Phone Number" class="form-input">
+                        <input type="email" id="contact-email" placeholder="Email Address" class="form-input">
+                    </div>
+                    <div class="input-group email-input hidden">
+                        <input type="email" id="email-to" placeholder="Recipient Email" class="form-input">
+                        <input type="text" id="email-subject" placeholder="Subject" class="form-input">
+                        <textarea id="email-body" placeholder="Email Body" class="form-input" rows="3"></textarea>
+                    </div>
+                    <div class="input-group sms-input hidden">
+                        <input type="tel" id="sms-number" placeholder="Phone Number" class="form-input">
+                        <textarea id="sms-message" placeholder="SMS Message" class="form-input" rows="3"></textarea>
+                    </div>
+                </div>
+
+                <!-- Step 3: Advanced Design -->
+                <div class="control-group">
+                    <h3 class="step-number">3. Advanced Design</h3>
+                    
+                    <div class="color-customization">
+                        <div class="color-picker">
+                            <label>QR Code Color</label>
+                            <input type="color" id="qr-color" value="#000000" class="color-input">
+                        </div>
+                        <div class="color-picker">
+                            <label>Background Color</label>
+                            <input type="color" id="bg-color" value="#ffffff" class="color-input">
+                        </div>
+                    </div>
+
+                    <div class="color-presets">
+                        <label>Quick Color Presets:</label>
+                        <div class="color-grid">
+                            <div class="color-option" style="background: #000000;" onclick="setColors('#000000', '#ffffff')"></div>
+                            <div class="color-option" style="background: #667eea;" onclick="setColors('#667eea', '#ffffff')"></div>
+                            <div class="color-option" style="background: #10b981;" onclick="setColors('#10b981', '#ffffff')"></div>
+                            <div class="color-option" style="background: #f59e0b;" onclick="setColors('#f59e0b', '#ffffff')"></div>
+                            <div class="color-option" style="background: #ef4444;" onclick="setColors('#ef4444', '#ffffff')"></div>
+                            <div class="color-option" style="background: #8b5cf6;" onclick="setColors('#8b5cf6', '#ffffff')"></div>
+                            <div class="color-option" style="background: #000000;" onclick="setColors('#ffffff', '#000000')"></div>
+                            <div class="color-option" style="background: #667eea;" onclick="setColors('#ffffff', '#667eea')"></div>
+                        </div>
+                    </div>
+
+                    <button class="toggle-advanced" onclick="toggleAdvancedOptions()">
+                        🔧 Advanced Options ▼
+                    </button>
+
+                    <div class="advanced-options hidden" id="advanced-options">
+                        <div class="control-group">
+                            <label>Add Logo/Image <span class="premium-badge">PRO</span></label>
+                            <input type="file" id="logo-upload" class="file-input" accept="image/*" onchange="handleLogoUpload(event)">
+                            <small>Upload a logo to place in the center of QR code</small>
+                        </div>
+
+                        <div class="control-group">
+                            <label>Background Image <span class="premium-badge">PRO</span></label>
+                            <input type="file" id="bg-image-upload" class="file-input" accept="image/*" onchange="handleBgImageUpload(event)">
+                            <small>Add custom background image</small>
+                        </div>
+
+                        <div class="control-group">
+                            <label>QR Code Style</label>
+                            <select id="qr-style" class="form-input">
+                                <option value="squares">Squares</option>
+                                <option value="dots">Dots</option>
+                                <option value="rounded">Rounded</option>
+                            </select>
+                        </div>
+
+                        <div class="control-group">
+                            <label>Gradient Colors <span class="premium-badge">PRO</span></label>
+                            <div class="color-customization">
+                                <div class="color-picker">
+                                    <label>Gradient Start</label>
+                                    <input type="color" id="gradient-start" value="#667eea" class="color-input">
+                                </div>
+                                <div class="color-picker">
+                                    <label>Gradient End</label>
+                                    <input type="color" id="gradient-end" value="#764ba2" class="color-input">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="size-selector">
+                        <label>QR Code Size</label>
+                        <select id="qr-size" class="form-input">
+                            <option value="128">Small (128×128)</option>
+                            <option value="256" selected>Medium (256×256)</option>
+                            <option value="512">Large (512×512)</option>
+                            <option value="1024">HD (1024×1024)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Step 4: Generate & Download -->
+                <div class="control-group">
+                    <h3 class="step-number">4. Generate & Download</h3>
+                    <div class="action-buttons">
+                        <button class="btn-generate" onclick="generateQRCode()">
+                            🚀 Generate Advanced QR Code
+                        </button>
+                        <button class="btn-download hidden" onclick="downloadQRCode()">
+                            💾 Download PNG
+                        </button>
+                        <button class="btn-download hidden" onclick="downloadSVG()">
+                            📐 Download SVG
+                        </button>
+                        <button class="btn-reset" onclick="resetQRForm()">
+                            🔄 Reset All
+                        </button>
+                    </div>
+                </div>
+
+                <!-- QR Preview -->
+                <div class="qr-preview">
+                    <div class="preview-container">
+                        <div id="qrcode-display" class="qrcode-placeholder">
+                            <div class="placeholder-content">
+                                <div style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;">🎨</div>
+                                <h3>Preview your QR Code</h3>
+                                <p>Configure settings and generate to see your advanced QR code</p>
+                            </div>
+                        </div>
+                        <div id="logo-overlay" class="qr-logo-overlay hidden"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Form Builder Section -->
+    <section id="form-builder-section" class="app-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Advanced Form Builder</h2>
+                <p>Create professional forms with templates and advanced fields</p>
+            </div>
+
+            <div class="form-builder-container">
+                <!-- Left Sidebar - Field Palette -->
+                <div class="field-palette">
+                    <h3>Templates</h3>
+                    <p class="description">Click a template to load the structure instantly.</p>
+                    <div class="template-gallery-cards">
+                        <div class="template-card active" onclick="loadTemplateFields('oba-membership')">
+                            <h4>OBA Membership Application</h4>
+                            <p>Comprehensive form with file uploads and payment info.</p>
+                        </div>
+                        <div class="template-card" onclick="loadTemplateFields('contact')">
+                            <h4>Simple Contact Form</h4>
+                            <p>A basic form to capture names, emails, and messages.</p>
+                        </div>
+                    </div>
+
+                    <div class="palette-separator"></div>
+
+                    <h3>Field Palette</h3>
+                    <p class="description">Click to add new fields to your form.</p>
+                    
+                    <div class="field-buttons">
+                        <button onclick="addFormField('text')" class="field-btn">Text Input</button>
+                        <button onclick="addFormField('email')" class="field-btn">Email</button>
+                        <button onclick="addFormField('number')" class="field-btn">Number Input</button>
+                        <button onclick="addFormField('date')" class="field-btn">Date Picker</button>
+                        <button onclick="addFormField('checkbox')" class="field-btn">Checkboxes</button>
+                        <button onclick="addFormField('radio')" class="field-btn">Radio Options</button>
+                        <button onclick="addFormField('file')" class="field-btn is-pro-btn">File Upload (PRO)</button>
+                        <button onclick="addFormField('payment')" class="field-btn is-pro-btn">Payment Field (PRO)</button>
+                    </div>
+                </div>
+
+                <!-- Center - Form Canvas -->
+                <div class="form-canvas-wrapper">
+                    <h2 id="current-form-title">OBA Membership Application</h2>
+
+                    <div id="form-fields-container" class="form-fields-container">
+                        <p id="canvas-placeholder" style="text-align: center; color: var(--gray); margin-top: 50px;">
+                            Click a template or add a field to start building!
+                        </p>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button onclick="previewForm()" class="btn-secondary">Preview Form</button>
+                        <button onclick="publishForm()" class="btn-primary">Publish Online</button>
+                    </div>
+                </div>
+
+                <!-- Right Sidebar - Field Editor -->
+                <div id="field-editor-panel">
+                    <h3 style="color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 15px;">
+                        Edit Field Settings
+                    </h3>
+                    
+                    <input type="hidden" id="editor-field-id">
+
+                    <div class="control-group">
+                        <label for="editor-label" style="display: block; font-weight: 600; margin-bottom: 5px;">Label / Question:</label>
+                        <input type="text" id="editor-label" class="form-input" style="margin-bottom: 0;">
+                    </div>
+
+                    <div class="control-group">
+                        <label for="editor-placeholder" style="display: block; font-weight: 600; margin-bottom: 5px;">Placeholder / Hint Text:</label>
+                        <input type="text" id="editor-placeholder" class="form-input" style="margin-bottom: 0;">
+                    </div>
+
+                    <div class="control-group">
+                        <label style="display: block; font-weight: 600; margin-bottom: 5px;">Options:</label>
+                        <div id="editor-options-container" style="background: #f1f5f9; padding: 10px; border-radius: 6px; font-size: 0.9rem; color: var(--gray);">
+                            Options are currently read-only in this demo version.
+                        </div>
+                    </div>
+
+                    <div class="control-group" style="display: flex; align-items: center; gap: 10px;">
+                        <input type="checkbox" id="editor-required" style="width: auto; margin: 0;">
+                        <label for="editor-required" style="font-weight: 600; margin: 0;">Required Field</label>
+                    </div>
+
+                    <div style="margin-top: 20px; display: flex; gap: 10px;">
+                        <button onclick="saveFieldSettings()" class="btn btn-success" style="flex-grow: 1;">Save Changes</button>
+                        <button onclick="deleteField()" class="btn btn-error" style="flex-basis: 100px;">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Other Sections -->
+    <section id="templates-section" class="app-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Professional Templates</h2>
+                <p>Choose from ready-made templates for quick start</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="payment-section" class="app-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>Upgrade to Evicom Pro</h2>
+                <p>Unlock all advanced features</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Modal -->
+    <div id="custom-modal" class="custom-modal-overlay">
+        <div style="background: white; padding: 20px; border-radius: 12px; max-width: 90%; width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+            <h3 id="modal-title" style="margin-bottom: 10px; color: var(--primary); font-size: 1.2rem;"></h3>
+            <p id="modal-message" style="margin-bottom: 20px; color: var(--dark);"></p>
+            <button onclick="closeModal()" class="btn btn-primary" style="width: 100%;">OK</button>
+        </div>
+    </div>
+
+    <script>
+        // ===== GLOBAL VARIABLES =====
+        let currentLogo = null;
+        let currentBgImage = null;
+        let currentFormFields = [];
+        
+        // Modal elements
+        const customModal = document.getElementById('custom-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalMessage = document.getElementById('modal-message');
+
+        // ===== TEMPLATE DATA =====
+        const templatesData = {
+            'oba-membership': [
+                { id: 'field_1', type: 'text', label: 'Full Name', required: true, placeholder: 'First, Middle, Last' },
+                { id: 'field_2', type: 'email', label: 'Email Address', required: true, placeholder: 'you@example.com' },
+                { id: 'field_3', type: 'number', label: 'Phone Number', required: true, placeholder: 'Enter your phone number' },
+                { id: 'field_4', type: 'date', label: 'Date of Birth', required: true },
+                { id: 'field_5', type: 'radio', label: 'Membership Type', required: true, options: ['Life Member', 'Ordinary Member'] },
+                { id: 'field_6', type: 'file', label: 'Photo Upload', required: true, is_pro: true },
+                { id: 'field_7', type: 'checkbox', label: 'I agree to terms and conditions', required: true }
+            ],
+            'contact': [
+                { id: 'field_1', type: 'text', label: 'Your Name', required: true },
+                { id: 'field_2', type: 'email', label: 'Email Address', required: true },
+                { id: 'field_3', type: 'textarea', label: 'Message', required: false }
+            ]
+        };
+
+        // ===== MODAL FUNCTIONS =====
+        function openModal(title, message) {
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            customModal.style.display = 'flex';
+        }
+
+        function closeModal() {
+            customModal.style.display = 'none';
+        }
+
+        // ===== FORM BUILDER FUNCTIONS =====
+        function loadTemplateFields(templateId) {
+            const titleElement = document.getElementById('current-form-title');
+            currentFormFields = templatesData[templateId].map(field => ({...field}));
+            
+            if (templateId === 'oba-membership') {
+                titleElement.textContent = 'OBA Membership Application';
+            } else {
+                titleElement.textContent = 'Contact Form';
+            }
+            
+            renderFormCanvas();
+            document.getElementById('field-editor-panel').style.display = 'none';
+        }
+
+        function addFormField(type) {
+            const defaultLabel = type.charAt(0).toUpperCase() + type.slice(1);
+            const newField = { 
+                id: `field_${Date.now()}`, 
+                type: type, 
+                label: `New ${defaultLabel} Field`, 
+                required: false,
+                placeholder: `Enter your ${defaultLabel.toLowerCase()} here`
+            };
+
+            currentFormFields.push(newField);
+            renderFormCanvas();
+            
+            // Auto-select the new field for editing
+            const newFieldElement = document.querySelector(`[data-field-id="${newField.id}"]`);
+            if (newFieldElement) {
+                editField(newFieldElement);
+            }
+        }
+
+        function renderFormCanvas() {
+            const container = document.getElementById('form-fields-container');
+            const placeholder = document.getElementById('canvas-placeholder');
+            
+            container.innerHTML = '';
+            
+            if (currentFormFields.length === 0) {
+                placeholder.style.display = 'block';
+            } else {
+                placeholder.style.display = 'none';
+                currentFormFields.forEach(field => {
+                    container.innerHTML += createFieldHTML(field);
+                });
+                
+                // Re-attach event listeners
+                document.querySelectorAll('.form-field').forEach(field => {
+                    field.onclick = function() { editField(this); };
+                });
+            }
+        }
+
+        function createFieldHTML(field) {
+            const isPro = field.is_pro ? '<span class="premium-badge">PRO</span>' : '';
+            let inputHTML = '';
+            
+            switch(field.type) {
+                case 'text':
+                case 'email':
+                case 'number':
+                    inputHTML = `<input type="${field.type}" placeholder="${field.placeholder || ''}" class="form-input">`;
+                    break;
+                case 'textarea':
+                    inputHTML = `<textarea placeholder="${field.placeholder || ''}" class="form-input" rows="3"></textarea>`;
+                    break;
+                case 'date':
+                    inputHTML = `<input type="date" class="form-input">`;
+                    break;
+                case 'checkbox':
+                    inputHTML = `<label><input type="checkbox"> ${field.label}</label>`;
+                    break;
+                case 'radio':
+                    inputHTML = field.options ? field.options.map(opt => 
+                        `<label><input type="radio" name="${field.id}"> ${opt}</label>`
+                    ).join('<br>') : '<div>No options</div>';
+                    break;
+                case 'file':
+                    inputHTML = `<input type="file" class="form-input">`;
+                    break;
+                default:
+                    inputHTML = `<input type="text" placeholder="${field.placeholder || ''}" class="form-input">`;
+            }
+
+            return `
+                <div class="form-field" data-field-id="${field.id}">
+                    ${isPro}
+                    <label>${field.label} ${field.required ? '<span style="color: var(--error);">*</span>' : ''}</label>
+                    ${inputHTML}
+                </div>
+            `;
+        }
+
+        function editField(fieldElement) {
+            document.querySelectorAll('.form-field').forEach(f => f.classList.remove('active'));
+            fieldElement.classList.add('active');
+            
+            const fieldId = fieldElement.getAttribute('data-field-id');
+            const fieldData = currentFormFields.find(f => f.id === fieldId);
+            
+            if (!fieldData) return;
+            
+            document.getElementById('editor-field-id').value = fieldId;
+            document.getElementById('editor-label').value = fieldData.label;
+            document.getElementById('editor-placeholder').value = fieldData.placeholder || '';
+            document.getElementById('editor-required').checked = fieldData.required;
+            
+            document.getElementById('field-editor-panel').style.display = 'block';
+        }
+
+        function saveFieldSettings() {
+            const fieldId = document.getElementById('editor-field-id').value;
+            const fieldIndex = currentFormFields.findIndex(f => f.id === fieldId);
+            
+            if (fieldIndex !== -1) {
+                currentFormFields[fieldIndex].label = document.getElementById('editor-label').value;
+                currentFormFields[fieldIndex].placeholder = document.getElementById('editor-placeholder').value;
+                currentFormFields[fieldIndex].required = document.getElementById('editor-required').checked;
+            }
+            
+            renderFormCanvas();
+            document.getElementById('field-editor-panel').style.display = 'none';
+            openModal('Success', 'Field settings saved!');
+        }
+
+        function deleteField() {
+            const fieldId = document.getElementById('editor-field-id').value;
+            currentFormFields = currentFormFields.filter(f => f.id !== fieldId);
+            renderFormCanvas();
+            document.getElementById('field-editor-panel').style.display = 'none';
+            openModal('Success', 'Field deleted!');
+        }
+
+        function previewForm() {
+            openModal('Preview', 'Form preview would show here in the full version!');
+        }
+
+        function publishForm() {
+            openModal('Publish', 'Your form has been published successfully!');
+        }
+
+        // ===== QR CODE FUNCTIONS =====
+        function toggleAdvancedOptions() {
+            const options = document.getElementById('advanced-options');
+            const button = document.querySelector('.toggle-advanced');
+            if (options.classList.contains('hidden')) {
+                options.classList.remove('hidden');
+                button.innerHTML = '🔧 Advanced Options ▲';
+            } else {
+                options.classList.add('hidden');
+                button.innerHTML = '🔧 Advanced Options ▼';
+            }
+        }
+
+        function setColors(foreground, background) {
+            document.getElementById('qr-color').value = foreground;
+            document.getElementById('bg-color').value = background;
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentLogo = e.target.result;
+                    const logoOverlay = document.getElementById('logo-overlay');
+                    logoOverlay.innerHTML = `<img src="${e.target.result}" style="max-width: 100%; max-height: 100%;">`;
+                    logoOverlay.classList.remove('hidden');
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function handleBgImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentBgImage = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function generateQRCode() {
+            const content = getQRContent();
+            if (!content) {
+                openModal('Error', 'Please enter some content');
+                return;
+            }
+
+            const qrColor = document.getElementById('qr-color').value;
+            const bgColor = document.getElementById('bg-color').value;
+            const size = parseInt(document.getElementById('qr-size').value);
+
+            const display = document.getElementById('qrcode-display');
+            display.innerHTML = '<div style="text-align: center; padding: 40px;">Generating QR Code...</div>';
+
+            try {
+                const canvas = await QRCode.toCanvas(content, {
+                    width: size,
+                    margin: 2,
+                    color: { dark: qrColor, light: bgColor }
+                });
+
+                display.innerHTML = '';
+                display.appendChild(canvas);
+                document.querySelectorAll('.btn-download').forEach(btn => btn.classList.remove('hidden'));
+                openModal('Success', 'QR code generated successfully!');
+            } catch (error) {
+                display.innerHTML = '<div style="text-align: center; color: red;">Error generating QR code</div>';
+                openModal('Error', 'Error generating QR code');
+            }
+        }
+
+        function downloadQRCode() {
+            const canvas = document.querySelector('#qrcode-display canvas');
+            if (canvas) {
+                const link = document.createElement('a');
+                link.download = `evicom-qr-${Date.now()}.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+            }
+        }
+
+        function downloadSVG() {
+            openModal('Info', 'SVG download feature coming soon!');
+        }
+
+        function switchType(type) {
+            document.querySelectorAll('.type-option').forEach(opt => opt.classList.remove('active'));
+            document.querySelector(`[data-type="${type}"]`).classList.add('active');
+
+            document.querySelectorAll('.input-group').forEach(group => group.classList.add('hidden'));
+            
+            const typeMap = {
+                'url': '.url-text-input',
+                'text': '.url-text-input',
+                'wifi': '.wifi-input',
+                'contact': '.contact-input',
+                'email': '.email-input',
+                'sms': '.sms-input'
+            };
+
+            if (typeMap[type]) {
+                document.querySelector(typeMap[type]).classList.remove('hidden');
+            }
+        }
+
+        function getQRContent() {
+            const type = document.querySelector('.type-option.active').dataset.type;
+            switch(type) {
+                case 'url':
+                    let url = document.getElementById('url-input').value.trim();
+                    return url && !url.includes('://') ? 'https://' + url : url;
+                case 'text':
+                    return document.getElementById('url-input').value;
+                case 'wifi':
+                    const ssid = document.getElementById('wifi-ssid').value;
+                    const password = document.getElementById('wifi-password').value;
+                    const encryption = document.getElementById('wifi-encryption').value;
+                    return ssid ? `WIFI:S:${ssid};T:${encryption};P:${password};;` : '';
+                default:
+                    return document.getElementById('url-input').value;
+            }
+        }
+
+        function resetQRForm() {
+            document.getElementById('url-input').value = '';
+            document.querySelectorAll('.btn-download').forEach(btn => btn.classList.add('hidden'));
+            document.getElementById('qrcode-display').innerHTML = `
+                <div class="placeholder-content">
+                    <div style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;">🎨</div>
+                    <h3>Preview your QR Code</h3>
+                    <p>Configure settings and generate to see your advanced QR code</p>
+                </div>
+            `;
+            openModal('Info', 'QR form reset!');
+        }
+
+        // ===== NAVIGATION =====
+        function showSection(sectionId) {
+            document.querySelectorAll('.app-section').forEach(section => section.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+            
+            document.getElementById(sectionId + '-section').classList.add('active');
+            document.querySelector(`.nav-tab[onclick="showSection('${sectionId}')"]`).classList.add('active');
+        }
+
+        // ===== INITIALIZATION =====
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTemplateFields('oba-membership');
+        });
+    </script>
+</body>
+</html>
